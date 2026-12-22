@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fernando Henrique Araujo • Engenharia de software</title>
+  <meta name="description" content="Conheça minha trajetória em engenharia de software, de testes e automação a sistemas distribuídos, integrações e IA aplicada.">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="art.js"></script>
+  <script defer src="projects.js"></script>
+  <script defer src="portfolio.js"></script>
+</head>
+<body>
+  <header id="inicio">
+    <a class="logo" href="#inicio" aria-label="Fernando Henrique Araujo, início">fh<span>/</span>a</a>
+    <nav><a href="#projetos">Projetos</a><a href="#experiencia">Experiência</a><a href="#sobre">Sobre mim</a></nav>
+    <a class="social" href="https://www.linkedin.com/in/fernando-henrique-araujo-216a891b5/">LinkedIn ↗</a>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="intro">
+        <small><i></i> Software Engineer &nbsp; / &nbsp; São Paulo, BR</small>
+        <h1>Fernando<br>Araujo<span>.</span></h1>
+        <p>Desenvolvo sistemas de ponta a ponta, com foco em <strong>backend, APIs e integrações</strong>. Hoje também estudo como aplicar IA à engenharia de software.</p>
+        <div class="actions"><a class="primary" href="#projetos">Explorar projetos ↓</a><a href="#sobre">Minha história ↗</a></div>
+      </div>
+      <figure>
+        <canvas id="knot" aria-label="Escultura digital interativa em forma de nó"></canvas>
+        <figcaption><button id="motion">Pausar</button> <span>↔ Arraste para girar</span></figcaption>
+      </figure>
+    </section>
+    <section id="projetos">
+      <div class="heading"><h2>Projetos<span>.</span></h2>
+        <label>Tecnologia <select id="tech"><option value="">Todas</option></select></label>
+      </div>
+      <div id="gallery"></div>
+    </section>
+    <section id="experiencia">
+      <h2>Experiência<span>.</span></h2>
+      <article class="job">
+        <div><small>Desde abr 2020</small><h3>Teladoc Health</h3>Software Engineer Backend / Full Stack</div>
+        <div>
+          <p>Na telemedicina, uma consulta começa bem antes da chamada de vídeo. Trabalhei nos serviços que verificam se a pessoa tem cobertura e nas telas que ajudam a agendar o atendimento. Também desenvolvi integrações para prescrição digital e faturamento.</p>
+          <details open><summary>Elegibilidade e processamento em lote</summary>
+            <p>As bases de beneficiários passavam por validação e deduplicação, com arquivos intermediários de cerca de 50 mil registros. Ao otimizar a persistência em lotes, reduzi em cerca de <strong>90% as operações de escrita</strong>. Também trabalhei no controle de concorrência e no tratamento de eventos repetidos.</p>
+            <small>Python / Kafka / PostgreSQL / BigQuery / Cloud Storage</small>
+          </details>
+          <details><summary>Agenda, prontuário e atendimento</summary>
+            <p>Desenvolvi e mantive módulos de triagem, agenda e prontuário eletrônico. Trabalhei tanto nas APIs quanto nas jornadas web, com controles de acesso, mascaramento de dados e trilhas de auditoria.</p>
+            <small>PHP / Laravel / Node.js / AdonisJS / Vue.js / Vuex / Vuetify</small>
+          </details>
+          <details><summary>Prescrição digital e faturamento TISS</summary>
+            <p>Integrei serviços de prescrição com parceiros como Mevo e Nexodata, combinando webhooks e consultas de status. No faturamento, desenvolvi serviços que geram, validam, assinam e transmitem XMLs de até 100 guias por lote, com reprocessamento de falhas.</p>
+            <small>APIs REST / Python / FastAPI / XML / SOAP</small>
+          </details>
+          <details><summary>Da homologação à produção</summary>
+            <p>Apoiei a implantação de serviços em diferentes ambientes e a sustentação de pipelines e indicadores usados na operação.</p>
+            <small>Docker / Kubernetes / GKE / GCP / GitLab CI/CD / Looker</small>
+          </details>
+        </div>
+      </article>
+      <article class="job"><div><small>Jan 2019 — mar 2020</small><h3>LightHouse</h3>Estagiário e analista de sistemas</div><div><p>Automatizei fluxos financeiros com Ruby e Groovy e acompanhei processos no Activiti BPM e no Batch Manager. Investigar erros em tempo real me ensinou a olhar para o que acontece depois que o código entra em produção.</p></div></article>
+      <article class="job"><div><small>Out 2016 — jul 2017</small><h3>Função Sistemas</h3>Auxiliar de testes</div><p>Comecei em testes de software. Foi onde aprendi a investigar o que acontece quando alguém usa o sistema de um jeito que a equipe não previu.</p></article>
+    </section>
+    <section id="sobre" class="job">
+      <h2>Sobre mim<span>.</span></h2>
+      <div>
+        <p>Sou Fernando Henrique Araujo, de São Paulo. O que mais gosto na programação é seguir o caminho de um problema até entender por que ele acontece. Às vezes, a pista está num log. Outras vezes, é uma conversa com quem usa o sistema que muda a forma de pensar a solução.</p>
+        <p>Minha história com código começou no técnico em Programação de Computadores da ETEC Prof. Horácio Augusto da Silveira. Enquanto cursava Análise e Desenvolvimento de Sistemas na FMU, passei dos testes à automação. Depois vieram os sistemas web e os desafios de integrar serviços de saúde.</p>
+        <p>Hoje curso a pós-graduação em <strong>Engenharia de Software com IA Aplicada</strong> na UNIPDS. Estou estudando como conectar modelos de linguagem a APIs, ferramentas e dados com RAG e MCP. Uma pergunta que me interessa é como avaliar se a resposta de um agente é confiável.</p>
+        <a class="primary" href="https://www.linkedin.com/in/fernando-henrique-araujo-216a891b5/">Conversar no LinkedIn ↗</a>
+      </div>
+    </section>
+  </main>
+  <footer>Fernando Henrique Araujo <a href="#inicio">Voltar ao início ↑</a></footer>
+  <dialog aria-labelledby="project-title">
+    <form method="dialog"><button aria-label="Fechar">×</button></form>
+    <small id="kind"></small><h3 id="project-title"></h3>
+    <p id="description"></p><div id="experiment"></div>
+  </dialog>
+</body>
+</html>

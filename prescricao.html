@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR" data-mode="local">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Prescrição digital · Fernando Araujo</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="prescricao.css">
+  <script defer src="vue.global.prod.js"></script>
+  <script defer src="prescricao.js"></script>
+</head>
+<body>
+  <div id="app" v-cloak>
+    <header><a href="index.html#projetos">← Portfólio</a><small>{{ api ? 'Node.js / AdonisJS / Redis' : 'Simulação no navegador' }}</small></header>
+    <main>
+      <small>INTEGRAÇÕES CLÍNICAS &nbsp; / &nbsp; DEMO</small>
+      <h1>Prescrição digital<span>.</span></h1>
+      <p>Você controla um parceiro fictício. Envie atualizações e veja como a aplicação lida com falhas na entrega dos webhooks.</p>
+      <div class="layout">
+        <section>
+          <div class="top"><h3>Parceiro</h3><small>{{ stages[state.partner] }}</small></div>
+          <button class="primary" :disabled="busy || pending || state.partner===3" @click="act('advance')">{{ actions[state.partner] }}</button>
+          <button :disabled="busy || pending || !state.seen['event-'+state.partner]" @click="act('duplicate')">Repetir último webhook</button>
+          <button :disabled="busy || !state.current" @click="act('late')">Enviar evento atrasado</button>
+          <button :disabled="busy || pending || state.partner===3" @click="act('lost')">Avançar sem enviar webhook</button>
+          <p>Comece enviando a assinatura. Repita o evento ou avance sem avisar a aplicação para testar a recuperação.</p>
+        </section>
+        <section>
+          <div class="top"><h3>Aplicação</h3><small>{{ stages[state.current] }}</small></div>
+          <ol class="progress">
+            <li v-for="(name,n) in stages" :class="{done:n<=state.current}" :aria-current="n===state.current?'step':null">{{ name }}</li>
+          </ol>
+          <div v-if="pending" class="gap">
+            A atualização ficou no parceiro. A aplicação vai consultar o status em até 10 segundos.
+            <button :disabled="busy" @click="act('poll')">Consultar agora</button>
+          </div>
+          <h4>Histórico de eventos</h4>
+          <ul aria-live="polite">
+            <li v-for="entry in state.history">
+              <time>{{ new Date(entry.at).toLocaleTimeString('pt-BR') }}</time>
+              <div>{{ messages[entry.outcome] }}<br><small>{{ stages[entry.stage] }} · event-{{ entry.stage }}</small></div>
+            </li>
+          </ul>
+        </section>
+      </div>
+      <p v-if="error" role="alert">{{ error }}</p>
+      <div class="top"><small>RX / {{ state.id.slice(0,8) }}</small><button :disabled="busy" @click="act('new')">Nova prescrição ↻</button></div>
+    </main>
+  </div>
+</body>
+</html>
