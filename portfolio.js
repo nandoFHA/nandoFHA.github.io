@@ -2,61 +2,35 @@ const gallery = document.querySelector("#gallery");
 const filter = document.querySelector("#tech");
 const dialog = document.querySelector("dialog");
 const experiment = document.querySelector("#experiment");
-const onPages = location.hostname === "nandofha.github.io";
-const demoOrigin = "https://nandofha-demos.onrender.com/";
-const technologies = new Set(projects.flatMap(project => project.tech));
+const cards = [...gallery.querySelectorAll(".project")].map(card => ({
+  card, tags: [...card.querySelectorAll(".tags span")].map(tag => tag.textContent)
+}));
+const technologies = new Set(cards.flatMap(item => item.tags));
 for (const tech of [...technologies].sort()) filter.add(new Option(tech, tech));
 
 function showProjects() {
-  gallery.replaceChildren();
-  projects.forEach((project, index) => {
-    if (filter.value && !project.tech.includes(filter.value)) return;
-    const card = document.createElement(project.page ? "a" : "button");
-    card.className = "project";
-    card.innerHTML = '<canvas class="cover" aria-hidden="true"></canvas><small></small><b></b><span class="tags"></span>';
-    illustrate(card.querySelector("canvas"), index);
-    card.querySelector("small").textContent = project.kind;
-    card.querySelector("b").textContent = project.title + " ↗";
-    card.querySelector(".tags").textContent = project.tech.join(" · ");
-    if (project.page && onPages) {
-      card.href = new URL(project.page, demoOrigin);
-      const group = document.createElement("div");
-      const fallback = document.createElement("a");
-      fallback.className = "fallback";
-      fallback.href = project.page;
-      fallback.textContent = "Simular no navegador";
-      fallback.setAttribute("aria-label", "Simular no navegador — " + project.title);
-      group.append(card, fallback);
-      gallery.append(group);
-      return;
-    }
-    if (project.page) card.href = project.page;
-    else card.onclick = () => openProject(project);
-    gallery.append(card);
-  });
-  const note = document.querySelector("#hosting-note");
-  if (note) note.hidden = !onPages || !gallery.querySelector(".fallback");
+  let count = 0;
+  for (const {card, tags} of cards) {
+    card.hidden = !!filter.value && !tags.includes(filter.value);
+    if (!card.hidden) count++;
+  }
+  document.querySelector("#count").textContent = count + (count === 1 ? " projeto" : " projetos");
 }
 filter.onchange = showProjects;
 showProjects();
-
-function openProject(project) {
-  dialog.querySelector("#kind").textContent = project.kind;
-  dialog.querySelector("h3").textContent = project.title;
-  dialog.querySelector("p").textContent = project.description;
-  experiment.replaceChildren();
+gallery.addEventListener("click", event => {
+  const button = event.target.closest("[data-demo]");
+  if (!button) return;
+  const card = button.closest("article");
+  const demo = button.dataset.demo;
+  dialog.querySelector("#kind").textContent = card.querySelector("small").textContent;
+  dialog.querySelector("h3").textContent = card.querySelector("h3").textContent;
+  dialog.querySelector("p").textContent = descriptions[demo];
   const demos = {imports: importDemo, events: orderDemo, payments: paymentDemo};
-  if (project.demo) demos[project.demo]();
-  if (project.url) {
-    const link = document.createElement("a");
-    link.className = "primary";
-    link.href = project.url;
-    link.textContent = "Ver projeto ↗";
-    experiment.append(link);
-  }
+  demos[demo]();
   dialog.showModal();
   dialog.scrollTop = 0;
-}
+});
 
 function importDemo() {
   experiment.innerHTML = `

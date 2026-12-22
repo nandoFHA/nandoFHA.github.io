@@ -3,24 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101015'/%3E%3Cpath d='M21 4L11 28' stroke='%23ff6035' stroke-width='6'/%3E%3C/svg%3E">
   <title>Fernando Henrique Araujo • Engenharia de software</title>
   <meta property="og:type" content="website">
   <meta property="og:title" content="Fernando Araujo | Portfólio interativo de engenharia de software">
-  <meta property="og:description" content="Teste no navegador uma agenda de teleconsultas, o acompanhamento de prescrições digitais e a conferência de lotes TISS com dados fictícios.">
+  <meta property="og:description" content="Explore segurança de APIs, teleconsultas, prescrições e lotes TISS em simulações com dados fictícios.">
   <meta property="og:url" content="https://nandofha.github.io/">
   <meta property="og:image" content="https://nandofha.github.io/portfolio.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Fernando Araujo, engenheiro de software em São Paulo">
   <meta name="description" content="Conheça minha trajetória em engenharia de software, de testes e automação a sistemas distribuídos, integrações e IA aplicada.">
-  <link rel="stylesheet" href="styles.css">
-  <script defer src="art.js"></script>
-  <script defer src="projects.js"></script>
-  <script defer src="portfolio.js?v=render1"></script>
+  <link rel="canonical" href="https://nandofha.github.io/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Fernando Araujo | Engenharia de software">
+  <meta name="twitter:description" content="Experimente projetos de segurança, APIs e integrações em saúde digital.">
+  <meta name="twitter:image" content="https://nandofha.github.io/portfolio.png">
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"Person","name":"Fernando Henrique Araujo","jobTitle":"Software Engineer","url":"https://nandofha.github.io/","address":{"@type":"PostalAddress","addressLocality":"São Paulo","addressCountry":"BR"},"sameAs":["https://www.linkedin.com/in/fernando-henrique-araujo-216a891b5/"]}
+  </script>
+  <link rel="preload" as="font" href="space-bold.ttf" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=2">
+  <script defer src="art.js?v=2"></script>
+  <script defer src="projects.js?v=2"></script>
+  <script defer src="portfolio.js?v=2"></script>
 </head>
-<body>
-  <header id="inicio">
-    <a class="logo" href="#inicio" aria-label="Fernando Henrique Araujo, início">fh<span>/</span>a</a>
+<body id="inicio" class="portfolio">
+  <header class="topbar">
+    <a class="logo" href="#inicio" aria-label="fh/a — Fernando Henrique Araujo, início">fh<span>/</span>a</a>
     <nav><a href="#projetos">Projetos</a><a href="#experiencia">Experiência</a><a href="#sobre">Sobre mim</a></nav>
     <a class="social" href="https://www.linkedin.com/in/fernando-henrique-araujo-216a891b5/">LinkedIn ↗</a>
   </header>
@@ -32,17 +42,181 @@
         <p>Desenvolvo sistemas de ponta a ponta, com foco em <strong>backend, APIs e integrações</strong>. Hoje também estudo como aplicar IA à engenharia de software.</p>
         <div class="actions"><a class="primary" href="#projetos">Explorar projetos ↓</a><a href="#sobre">Minha história ↗</a></div>
       </div>
-      <figure>
-        <canvas id="knot" aria-label="Escultura digital interativa em forma de nó"></canvas>
-        <figcaption><button id="motion">Pausar</button> <span>↔ Arraste para girar</span></figcaption>
+      <figure id="architecture">
+        <svg viewBox="0 0 510 405" role="img" aria-label="Arquitetura em camadas. A API recebe a requisição, o worker processa o evento e o banco persiste o resultado.">
+          <defs>
+            <pattern id="grid" width="40" height="20" patternUnits="userSpaceOnUse"><path d="M0 0L40 20M0 20L40 0" stroke="#393945" stroke-width=".65"/></pattern>
+            <g id="layer" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+              <path d="M100 0L240 -70 380 0V18L240 88 100 18Z" fill="#17171e"/>
+              <path d="M100 0L240 70 380 0M240 70V88" fill="none"/>
+              <path d="M100 0L240 -70 380 0 240 70Z" fill="currentColor" fill-opacity=".16"/>
+              <path d="M114 16l31 15m5 3 7 3m6 3 7 3" stroke-width="5"/>
+              <path d="M300 49l66 -33" stroke-dasharray="3 4" stroke-width="8"/>
+            </g>
+          </defs>
+          <rect width="510" height="405" fill="url(#grid)"/>
+          <path d="M100 100V292M240 30V370M380 100V292M170 140V324M310 140V324" stroke="#9898ab" stroke-dasharray="4 6"/>
+          <use href="#layer" y="292" color="#a99aff"/>
+          <g stroke="#a99aff" fill="#211e39" stroke-width="2">
+            <path d="M196 275v28a44 16 0 0 0 88 0v-28Z"/>
+            <ellipse cx="240" cy="275" rx="44" ry="16"/>
+            <path d="M196 289a44 16 0 0 0 88 0" fill="none"/>
+          </g>
+          <use href="#layer" y="196" color="#aff9cd"/>
+          <path d="M198 180l32 16 -32 16 -32 -16Z M240 180l32 16 -32 16 -32 -16Z M282 180l32 16 -32 16 -32 -16Z" fill="#aff9cd" stroke="#101015" stroke-width="4"/>
+          <use href="#layer" y="100" color="#ff6035"/>
+          <path d="M215 77l-47 23 47 23M265 77l47 23 -47 23M251 73l-22 54" fill="none" stroke="#ff6035" stroke-width="9"/>
+          <g fill="none" stroke="currentColor">
+            <path d="M315 61l48 -29h111M132 179l-52 -30H8M346 310l46 29h104"/>
+          </g>
+          <g fill="#faf8f2" font-family="monospace" font-size="16">
+            <text x="365" y="24">01 / API</text><text x="8" y="140">02 / WORKER</text><text x="392" y="330">03 / DADOS</text>
+          </g>
+          <g fill="#faf8f2"><circle cx="315" cy="61" r="4"/><circle cx="132" cy="179" r="4"/><circle cx="346" cy="310" r="4"/></g>
+          <g class="packet" fill="#ff8259"><circle cx="100" cy="125" r="5"/><circle cx="380" cy="125" r="5"/></g>
+        </svg>
+        <figcaption>Fluxo de uma requisição <button id="motion" hidden>Pausar</button></figcaption>
       </figure>
     </section>
     <section id="projetos">
       <div class="heading"><h2>Projetos<span>.</span></h2>
-        <label>Tecnologia <select id="tech"><option value="">Todas</option></select></label>
+        <label>Tecnologia <select aria-controls="gallery" id="tech"><option value="">Todas</option></select></label>
       </div>
-      <p id="hosting-note" hidden>Abra o projeto para testar a API com dados fictícios temporários. Após um período de inatividade, o servidor pode levar cerca de um minuto para iniciar. Para testar imediatamente, escolha “Simular no navegador”.</p>
-      <div id="gallery"></div>
+      <p id="hosting-note">As simulações abrem na hora com dados fictícios. Em “Testar API”, o servidor pode levar até um minuto para acordar.</p>
+      <span class="sr" role="status" id="count"></span>
+      <div id="gallery">
+        <article class="project featured">
+          <svg class="cover" viewBox="0 0 390 210" role="img" aria-label="Client → Rate Limit / reCAPTCHA → RBAC / OTP → Data Masking → Audit Log">
+              <path d="M65 39H259V171H65" class="wire"/>
+              <g transform="translate(65 39)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">Client</text></g>
+              <g transform="translate(259 39)"><rect x="-108" y="-21" width="216" height="42" rx="6"/><text y="5">Rate Limit / reCAPTCHA</text></g>
+              <g transform="translate(259 105)"><rect x="-108" y="-21" width="216" height="42" rx="6"/><text y="5">RBAC / OTP</text></g>
+              <g transform="translate(259 171)"><rect x="-108" y="-21" width="216" height="42" rx="6"/><text y="5">Data Masking</text></g>
+              <g transform="translate(65 171)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">Audit Log</text></g>
+              <path class="arrows" d="M134 33l8 6 -8 6M253 69l6 8 6 -8M253 135l6 8 6 -8M136 165l-8 6 8 6"/>
+            </svg>
+          <div class="copy">
+            <small>Destaque / Segurança de APIs</small>
+            <h3>API Security & Audit Gateway</h3>
+            <p>Camada de proteção, controle de acesso, sanitização de dados e rastreabilidade para APIs críticas.</p>
+            <div class="tags"><span>Python</span><span>FastAPI</span><span>Laravel</span><span>Redis</span><span>Security</span></div>
+            <div class="links">
+              <a href="security.html" class="primary" aria-label="Simular no navegador — API Security & Audit Gateway">Simular no navegador</a>
+            </div>
+          </div>
+        </article>
+        <article class="project">
+          <svg class="cover" viewBox="0 0 390 170" role="img" aria-label="XML → Validação → SOAP">
+              <path d="M60 85H330" class="wire"/>
+              <g transform="translate(60 85)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">XML</text></g>
+              <g transform="translate(195 85)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">Validação</text></g>
+              <g transform="translate(330 85)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">SOAP</text></g>
+              <path class="arrows" d="M124 79l8 6 -8 6M259 79l8 6 -8 6"/>
+            </svg>
+          <div class="copy">
+            <small>Faturamento</small>
+            <h3>Conferência de lotes TISS</h3>
+            <p>Valide um lote e reenvie apenas as guias que precisam de correção.</p>
+            <div class="tags"><span>Python</span><span>FastAPI</span><span>XML</span><span>SOAP</span><span>PostgreSQL</span></div>
+            <div class="links">
+              <a href="tiss.html" class="primary" aria-label="Simular no navegador — Conferência de lotes TISS">Simular no navegador</a>
+              <a href="https://nandofha-demos.onrender.com/tiss.html" aria-label="Testar API — Conferência de lotes TISS">Testar API ↗</a>
+            </div>
+          </div>
+        </article>
+        <article class="project">
+          <svg class="cover" viewBox="0 0 390 170" role="img" aria-label="Webhook → Redis → Status">
+              <path d="M60 85H330" class="wire"/>
+              <g transform="translate(60 85)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">Webhook</text></g>
+              <g transform="translate(195 85)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">Redis</text></g>
+              <g transform="translate(330 85)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">Status</text></g>
+              <path class="arrows" d="M124 79l8 6 -8 6M259 79l8 6 -8 6"/>
+            </svg>
+          <div class="copy">
+            <small>Integrações clínicas</small>
+            <h3>Status da prescrição digital</h3>
+            <p>Veja como recuperar um status mesmo quando o webhook falha.</p>
+            <div class="tags"><span>Node.js</span><span>AdonisJS</span><span>Redis</span><span>Webhooks</span><span>REST</span></div>
+            <div class="links">
+              <a href="prescricao.html" class="primary" aria-label="Simular no navegador — Status da prescrição digital">Simular no navegador</a>
+              <a href="https://nandofha-demos.onrender.com/prescricao.html" aria-label="Testar API — Status da prescrição digital">Testar API ↗</a>
+            </div>
+          </div>
+        </article>
+        <article class="project">
+          <svg class="cover" viewBox="0 0 390 170" role="img" aria-label="Reserva A disputa Horário disputa Reserva B">
+              <path d="M60 85H330" class="wire"/>
+              <g transform="translate(60 85)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">Reserva A</text></g>
+              <g transform="translate(195 85)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">Horário</text></g>
+              <g transform="translate(330 85)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">Reserva B</text></g>
+              <path class="arrows" d="M124 79l8 6 -8 6M267 79l-8 6 8 6"/>
+            </svg>
+          <div class="copy">
+            <small>Atendimento</small>
+            <h3>Agenda de teleconsultas</h3>
+            <p>Dispute o mesmo horário com duas reservas e veja qual é confirmada.</p>
+            <div class="tags"><span>PHP</span><span>Laravel</span><span>Vue.js</span><span>Vuetify</span><span>PostgreSQL</span></div>
+            <div class="links">
+              <a href="agenda.html" class="primary" aria-label="Simular no navegador — Agenda de teleconsultas">Simular no navegador</a>
+              <a href="https://nandofha-demos.onrender.com/agenda.html" aria-label="Testar API — Agenda de teleconsultas">Testar API ↗</a>
+            </div>
+          </div>
+        </article>
+        <article class="project">
+          <svg class="cover" viewBox="0 0 390 170" role="img" aria-label="CSV → Kafka → Worker">
+              <path d="M60 85H330" class="wire"/>
+              <g transform="translate(60 85)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">CSV</text></g>
+              <g transform="translate(195 85)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">Kafka</text></g>
+              <g transform="translate(330 85)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">Worker</text></g>
+              <path class="arrows" d="M124 79l8 6 -8 6M259 79l8 6 -8 6"/>
+            </svg>
+          <div class="copy">
+            <small>Processamento em lote</small>
+            <h3>Importação de beneficiários</h3>
+            <p>Acompanhe uma falha, a nova tentativa e o descarte de um evento duplicado.</p>
+            <div class="tags"><span>Python</span><span>FastAPI</span><span>Kafka</span><span>PostgreSQL</span><span>OpenTelemetry</span><span>Jaeger</span><span>Docker</span></div>
+            <div class="links">
+              <button data-demo="imports" aria-haspopup="dialog" class="primary" aria-label="Simular no navegador — Importação de beneficiários">Simular no navegador</button>
+            </div>
+          </div>
+        </article>
+        <article class="project">
+          <svg class="cover" viewBox="0 0 390 170" role="img" aria-label="JSON → ID único → Pedido">
+              <path d="M60 85H330" class="wire"/>
+              <g transform="translate(60 85)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">JSON</text></g>
+              <g transform="translate(195 85)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">ID único</text></g>
+              <g transform="translate(330 85)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">Pedido</text></g>
+              <path class="arrows" d="M124 79l8 6 -8 6M259 79l8 6 -8 6"/>
+            </svg>
+          <div class="copy">
+            <small>Comércio eletrônico</small>
+            <h3>Eventos de um pedido</h3>
+            <p>Envie eventos fora de ordem sem fazer o pedido voltar de etapa.</p>
+            <div class="tags"><span>JavaScript</span><span>JSON</span></div>
+            <div class="links">
+              <button data-demo="events" aria-haspopup="dialog" class="primary" aria-label="Simular no navegador — Eventos de um pedido">Simular no navegador</button>
+            </div>
+          </div>
+        </article>
+        <article class="project">
+          <svg class="cover" viewBox="0 0 390 170" role="img" aria-label="CSV → Conferir → Saldo">
+              <path d="M60 85H330" class="wire"/>
+              <g transform="translate(60 85)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">CSV</text></g>
+              <g transform="translate(195 85)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">Conferir</text></g>
+              <g transform="translate(330 85)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">Saldo</text></g>
+              <path class="arrows" d="M124 79l8 6 -8 6M259 79l8 6 -8 6"/>
+            </svg>
+          <div class="copy">
+            <small>Operações financeiras</small>
+            <h3>Conciliação de pagamentos</h3>
+            <p>Compare o previsto com o recebido e encontre diferenças por pedido.</p>
+            <div class="tags"><span>JavaScript</span><span>CSV</span></div>
+            <div class="links">
+              <button data-demo="payments" aria-haspopup="dialog" class="primary" aria-label="Simular no navegador — Conciliação de pagamentos">Simular no navegador</button>
+            </div>
+          </div>
+        </article>
+      </div>
     </section>
     <section id="experiencia">
       <h2>Experiência<span>.</span></h2>
