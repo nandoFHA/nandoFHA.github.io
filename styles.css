@@ -43,6 +43,8 @@ select{margin-left:7px;font:15px "Segoe UI",sans-serif;color:white;max-width:100
 h3,.project b{display:block;font:700 27px/1.12 Space,sans-serif;letter-spacing:-.04em;margin:10px 0}
 .project b{font-size:24px}
 .tags{color:var(--muted);display:block}
+#hosting-note{font-size:15px;max-width:82ch}
+.fallback{display:inline-block;color:var(--mint);font-size:14px;margin-top:10px;text-decoration:underline;text-underline-offset:4px}
 .job{display:grid;grid-template-columns:36% 1fr;gap:5%;color:var(--muted)}
 .job h3,.job h2,summary{color:var(--text)}
 article.job{padding:32px 0;border-top:1px solid var(--line)}

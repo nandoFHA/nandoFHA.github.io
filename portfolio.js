@@ -2,6 +2,8 @@ const gallery = document.querySelector("#gallery");
 const filter = document.querySelector("#tech");
 const dialog = document.querySelector("dialog");
 const experiment = document.querySelector("#experiment");
+const onPages = location.hostname === "nandofha.github.io";
+const demoOrigin = "https://nandofha-demos.onrender.com/";
 const technologies = new Set(projects.flatMap(project => project.tech));
 for (const tech of [...technologies].sort()) filter.add(new Option(tech, tech));
 
@@ -16,10 +18,24 @@ function showProjects() {
     card.querySelector("small").textContent = project.kind;
     card.querySelector("b").textContent = project.title + " ↗";
     card.querySelector(".tags").textContent = project.tech.join(" · ");
+    if (project.page && onPages) {
+      card.href = new URL(project.page, demoOrigin);
+      const group = document.createElement("div");
+      const fallback = document.createElement("a");
+      fallback.className = "fallback";
+      fallback.href = project.page;
+      fallback.textContent = "Simular no navegador";
+      fallback.setAttribute("aria-label", "Simular no navegador — " + project.title);
+      group.append(card, fallback);
+      gallery.append(group);
+      return;
+    }
     if (project.page) card.href = project.page;
     else card.onclick = () => openProject(project);
     gallery.append(card);
   });
+  const note = document.querySelector("#hosting-note");
+  if (note) note.hidden = !onPages || !gallery.querySelector(".fallback");
 }
 filter.onchange = showProjects;
 showProjects();

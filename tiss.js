@@ -56,6 +56,7 @@ async function request(path, body) {
     method:body || path === 'new' ? 'POST' : 'GET',
     headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
   })
+  if (response.status === 404 && !body && path !== 'new') return request('new')
   if (!response.ok) throw new Error('Falha na operação')
   return response.json()
 }
