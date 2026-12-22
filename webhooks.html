@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Webhook Retry &amp; Dead-Letter Queue Lab | Fernando Araujo</title>
+  <meta name="description" content="Simule entregas B2B, compare backoff e jitter, verifique HMAC e recupere webhooks da DLQ sem duplicar efeitos.">
+  <link rel="canonical" href="https://nandofha.github.io/webhooks.html">
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="space-bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="webhooks.css">
+  <script defer src="webhooks.js"></script>
+</head>
+<body>
+  <header><a href="index.html#projetos">← Portfólio</a><small>Integrações B2B</small></header>
+  <main>
+    <small>Resiliência de APIs / Prova de conceito</small>
+    <h1>Webhook Retry <span>&amp;</span> Dead-Letter Queue Lab</h1>
+    <p class="sample"><strong>Simulação local em memória.</strong> Eventos e parceiros fictícios, sem requisições HTTP reais a parceiros. A assinatura HMAC é real e usa uma chave demonstrativa no navegador.</p>
+    <div role="tablist" aria-label="Laboratório de webhooks">
+      <button id="tab0" role="tab" aria-controls="panel0" aria-selected="true" tabindex="0">Envio e retry</button>
+      <button id="tab1" role="tab" aria-controls="panel1" aria-selected="false" tabindex="-1">Backoff e jitter</button>
+      <button id="tab2" role="tab" aria-controls="panel2" aria-selected="false" tabindex="-1">Fila de erros (DLQ)</button>
+      <button id="tab3" role="tab" aria-controls="panel3" aria-selected="false" tabindex="-1">Assinatura e idempotência</button>
+      <button id="tab4" role="tab" aria-controls="panel4" aria-selected="false" tabindex="-1">Como foi construído</button>
+    </div>
+    <div class="board">
+      <div id="metrics"><div>Enviados<strong id="m0">0</strong></div><div>Confirmados<strong id="m1">0</strong></div><div>Sucesso<strong id="m2">—</strong></div><div>Retries<strong id="m3">0</strong></div><div>Na DLQ<strong id="m4">0</strong></div><div>Duplicatas evitadas<strong id="m5">0</strong></div><div>Espera total<strong id="m6">0 s</strong></div></div>
+      <p id="notice" role="status">Nenhuma entrega nesta sessão.</p>
+      <section id="panel0" role="tabpanel" aria-labelledby="tab0" tabindex="0">
+        <h2>Entregue um webhook</h2>
+        <p>Comece com um timeout após o processamento. A confirmação se perde e o emissor tenta de novo. Quantas vezes o parceiro aplica o evento?</p>
+        <form id="send">
+          <div class="fields">
+            <label>Evento<select id="event"><option>appointment.confirmed</option><option>invoice.paid</option><option>order.shipped</option></select></label>
+            <label>Parceiro fictício<select id="partner"><option>Clínica Horizonte</option><option>Finanças Aurora</option><option>Loja Mirante</option></select></label>
+            <label>Resposta do receptor<select id="scenario">
+              <option value="lost">Timeout após processar → 200</option>
+              <option value="ok">200 · Sucesso imediato</option>
+              <option value="temporary">503 temporário → 200</option>
+              <option value="down">503 persistente</option>
+              <option value="timeout">Timeout sem processamento</option>
+              <option value="rate">429 · Retry-After de 8 s → 200</option>
+              <option value="auth">401 · Assinatura inválida</option>
+              <option value="bad">400 · Payload inválido</option>
+            </select></label>
+            <label>Política<select id="policy"><option value="fixed">Fixo</option><option value="exp" selected>Exponencial</option><option value="jitter">Exponencial + jitter</option></select></label>
+            <label>Tentativas totais (1–8)<input required id="limit" type="number" min="1" max="8" value="5"></label>
+            <label>Intervalo inicial (1–60 s)<input required id="base" type="number" min="1" max="60" value="2"></label>
+            <label>Teto por espera (1–300 s)<input required id="cap" type="number" min="1" max="300" value="30"></label>
+          </div>
+          <div class="controls"><button class="primary" id="dispatch">Enviar evento</button>
+            <button type="button" id="batch">Enviar 3 eventos</button>
+            <button type="button" data-open="1">Comparar intervalos</button>
+            <button type="button" id="restart">Reiniciar sessão</button></div>
+        </form>
+        <p class="hint">O relógio virtual avança sem espera real. O limite inclui o primeiro envio. Em 429, os 8 s do parceiro prevalecem se forem maiores que a espera local.</p>
+      </section>
+      <section id="panel1" role="tabpanel" aria-labelledby="tab1" tabindex="0" hidden>
+        <h2>Quando tentar novamente?</h2>
+        <p>Compare as três políticas com a configuração da aba Envio e retry. O gráfico simula falhas sucessivas sem Retry-After. Cada ponto representa a espera antes de uma nova tentativa.</p>
+        <label>Cliente simulado<select id="client"><option value="1">Cliente 1</option><option value="2">Cliente 2</option><option value="3">Cliente 3</option></select></label>
+        <p id="chartInfo" role="status"></p>
+        <svg id="chart" viewBox="0 0 560 215" role="img" aria-label="Espera por retry em segundos. Os valores estão na tabela a seguir."></svg>
+        <div class="legend"><span>● Fixo</span><span>■ Exponencial</span><span>▲ Com jitter</span></div>
+        <div class="scroll" tabindex="0" role="region" aria-label="Intervalos e totais em segundos">
+          <table aria-label="Intervalos e totais em segundos"><thead><tr><th scope="col">Retry</th><th scope="col">Fixo</th><th scope="col">Exponencial</th><th scope="col">Com jitter</th></tr></thead>
+            <tbody id="intervals"></tbody>
+          </table>
+        </div>
+        <p>O intervalo exponencial dobra até o teto. O Full Jitter sorteia uma espera entre zero e esse intervalo. A sequência é reproduzível por cliente para mostrar como distribuir novas tentativas.</p>
+        <button data-open="0">Ajustar política</button>
+      </section>
+      <section id="panel2" role="tabpanel" aria-labelledby="tab2" tabindex="0" hidden>
+        <h2>Recupere entregas pendentes</h2>
+        <p>Falhas transitórias esgotadas vão para a DLQ. Erros 400 e 401 ficam em revisão imediata. Selecione as entregas a corrigir ou reenvie uma por vez.</p>
+        <button id="seed">Criar 3 falhas de exemplo</button>
+        <p id="empty">A fila está vazia.</p>
+        <div id="pending" hidden>
+          <div class="scroll" tabindex="0" role="region" aria-label="Entregas pendentes">
+          <table aria-label="Entregas pendentes"><thead><tr><th scope="col">Selecionar</th><th scope="col">Entrega</th><th scope="col">Parceiro</th><th scope="col">Tentativas</th><th scope="col">Motivo</th><th scope="col">Destino</th><th scope="col">Ações</th></tr></thead>
+            <tbody id="queue"></tbody>
+          </table>
+        </div>
+          <div class="controls">
+            <label>Cenário após a correção<select id="fix"><option value="ok">Corrigido · 200 OK</option><option value="down">Ainda indisponível · 503</option></select></label>
+            <button id="all">Selecionar todas</button><button class="primary" id="replay">Reprocessar seleção</button>
+          </div>
+          <p class="hint">Cada reenvio manual inicia um novo ciclo com a política original e o mesmo delivery_id. A correção de 400 restaura o formato esperado. A de 401 usa a chave válida.</p>
+        </div>
+        <details id="inspection" hidden><summary>Payload da entrega selecionada</summary><pre id="payload"></pre></details>
+      </section>
+      <section id="panel3" role="tabpanel" aria-labelledby="tab3" tabindex="0" hidden>
+        <h2>Uma entrega, um único efeito</h2>
+        <p>O navegador assina o JSON com HMAC-SHA256 e verifica os bytes recebidos antes de consultar o delivery_id. A bancada abaixo é independente das entregas do painel.</p>
+        <div class="controls">
+          <label>Teste de assinatura<select id="test">
+            <option value="valid">Assinatura válida</option><option value="tamper">Alterar o corpo após assinar</option>
+            <option value="wrong">Chave incorreta</option><option value="grace">Chave anterior na transição</option>
+            <option value="expired">Chave anterior expirada</option>
+          </select></label>
+          <button class="primary" id="verify">Assinar e verificar</button><button id="again" disabled>Repetir entrega</button>
+        </div>
+        <p id="authResult" role="status"></p>
+        <div class="pair"><article><small>JSON assinado</small><pre id="signed">—</pre></article>
+          <article><small>JSON recebido</small><pre id="received">—</pre></article></div>
+        <article><small>Assinatura HMAC-SHA256 · hexadecimal</small><pre id="signature">—</pre></article>
+        <p class="hint">No teste de rotação, o receptor aceita a chave anterior somente durante a janela de transição. As chaves de demonstração são públicas.</p>
+      </section>
+      <section id="panel4" role="tabpanel" aria-labelledby="tab4" tabindex="0" hidden>
+        <h2>Como foi construído</h2>
+        <div class="pair">
+          <article><small>Em execução / navegador</small><h3>JavaScript em memória</h3>
+            <p>Um Map guarda as entregas e um Set registra os IDs já processados. A Web Crypto API assina e verifica JSON com chaves fictícias. Os códigos HTTP e timeouts são simulados.</p>
+            <p>Uma entrega lógica mantém o mesmo ID em todas as tentativas. O parceiro pode processar o evento e perder a resposta. Ao receber o mesmo ID novamente, confirma o sucesso sem repetir o efeito.</p>
+            <p>As esperas são somadas em um relógio virtual. Recarregar a página apaga a sessão.</p>
+          </article>
+          <article><small>Arquitetura proposta / produção</small><h3>Outbox e workers</h3>
+            <p>Uma transação no PostgreSQL gravaria a mudança de negócio e a mensagem na tabela de outbox. Um publicador enviaria a mensagem ao broker. Workers HTTP fariam entregas pelo menos uma vez, com retries persistentes e DLQ.</p>
+            <p>O receptor verificaria a assinatura e gravaria a chave única e o efeito na mesma transação. Segredos por parceiro ficariam em um cofre, com rotação e janela de transição.</p>
+            <p>Traces do OpenTelemetry correlacionariam as tentativas. Métricas acompanhariam latência, taxa de confirmação, profundidade e idade da DLQ.</p>
+          </article>
+        </div>
+      </section>
+      <div id="trail" hidden>
+        <h3>Histórico de tentativas</h3>
+        <p class="hint">As últimas 100 tentativas, da mais recente à mais antiga. Retries contam todos os envios adicionais, inclusive reprocessamentos.</p>
+        <div class="scroll" tabindex="0" role="region" aria-label="Histórico da sessão">
+          <table aria-label="Histórico da sessão"><thead><tr><th scope="col">Entrega</th><th scope="col">Tentativa</th><th scope="col">Espera</th><th scope="col">Tempo virtual</th><th scope="col">Resposta</th><th scope="col">Decisão</th></tr></thead>
+            <tbody id="history"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

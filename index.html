@@ -262,6 +262,26 @@
             </div>
           </div>
         </article>
+        <article class="project featured">
+          <svg class="cover" viewBox="0 0 390 210" role="img" aria-label="A fila envia o webhook ao parceiro. Em caso de falha, o worker tenta novamente até o limite e encaminha a entrega à DLQ.">
+            <path class="wire" d="M54 60H332V155H54M195 155V81"/>
+            <g transform="translate(54 60)"><rect x="-44" y="-21" width="88" height="42" rx="6"/><text y="5">Fila</text></g>
+            <g transform="translate(195 60)"><rect x="-60" y="-21" width="120" height="42" rx="6"/><text y="5">Worker</text></g>
+            <g transform="translate(332 60)"><rect x="-48" y="-21" width="96" height="42" rx="6"/><text y="5">Parceiro</text></g>
+            <g transform="translate(195 155)"><rect x="-60" y="-21" width="120" height="42" rx="6"/><text y="5">Retry</text></g>
+            <g transform="translate(54 155)"><rect x="-44" y="-21" width="88" height="42" rx="6"/><text y="5">DLQ</text></g>
+            <path class="arrows" d="M112 54l7 6 -7 6M266 54l7 6 -7 6M326 111l6 7 6 -7M284 149l-7 6 7 6M189 111l6 -7 6 7M119 149l-7 6 7 6"/>
+          </svg>
+          <div class="copy">
+            <div class="project-meta"><small>Integrações B2B / Resiliência</small> <span class="origin">Prova de Conceito</span></div>
+            <h3>Webhook Retry &amp; Dead-Letter Queue Lab</h3>
+            <p>Simule falhas de entrega a parceiros, compare políticas de retry e recupere webhooks sem duplicar o processamento.</p>
+            <div class="tags"><span>JavaScript</span><span>Webhooks</span><span>REST</span><span>Resilience</span><span>DLQ</span><span>Idempotência</span><span>HMAC</span></div>
+            <div class="links">
+              <a href="webhooks.html" class="primary" aria-label="Simular no navegador — Webhook Retry e Dead-Letter Queue Lab">Simular no navegador</a>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
     <section id="experiencia">
