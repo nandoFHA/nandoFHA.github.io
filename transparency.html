@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Public Healthcare Data Observatory | Fernando Araujo</title>
+  <meta name="description" content="Simule a reconciliação de despesas fictícias da saúde em São Paulo. Compare extrações diárias, identifique alterações retroativas e teste falhas de coleta.">
+  <link rel="canonical" href="https://nandofha.github.io/transparency.html">
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="space-bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="transparency.css">
+  <script defer src="transparency.js"></script>
+</head>
+<body>
+  <header><a href="index.html#projetos">← Portfólio</a><small>Simulação local</small></header>
+  <main>
+    <small>Saúde / São Paulo &nbsp; · &nbsp; Prova de conceito</small>
+    <h1>Public Healthcare Data Observatory<span>.</span></h1>
+    <p>Uma despesa paga na semana passada mudou na extração de hoje. Quando a alteração apareceu? Compare os lotes e acompanhe cada versão até a origem.</p>
+    <p class="sample"><strong>Dados fictícios.</strong> Exemplo inspirado na transparência da saúde em São Paulo. JavaScript e Map em memória, sem consulta a portais oficiais.</p>
+    <div role="tablist" aria-label="Observabilidade de despesas">
+      <button id="tab0" role="tab" aria-controls="panel0" aria-selected="true" tabindex="0">Visão geral</button>
+      <button id="tab1" role="tab" aria-controls="panel1" aria-selected="false" tabindex="-1">Diff diário e anomalias</button>
+      <button id="tab2" role="tab" aria-controls="panel2" aria-selected="false" tabindex="-1">Idempotência e fallback</button>
+      <button id="tab3" role="tab" aria-controls="panel3" aria-selected="false" tabindex="-1">Trilha de auditoria</button>
+      <button id="tab4" role="tab" aria-controls="panel4" aria-selected="false" tabindex="-1">Como foi construído</button>
+    </div>
+    <div class="board">
+      <div class="source" role="status" aria-atomic="true">
+        <strong id="availability"></strong><span id="freshness"></span>
+      </div>
+      <section id="panel0" role="tabpanel" aria-labelledby="tab0" tabindex="0">
+        <div class="heading">
+          <h2>Reconciliação</h2>
+          <strong id="check"></strong>
+        </div>
+        <div class="metrics">
+          <div>Registros<strong id="total"></strong></div>
+          <div>Liquidado<strong id="settled"></strong></div>
+          <div>Pago<strong id="paid"></strong></div>
+          <div>Saldo a pagar<strong id="pending"></strong></div>
+        </div>
+        <div class="coverage"><strong id="ratio"></strong><div aria-hidden="true"><span id="fill"></span></div></div>
+        <p id="reference"></p>
+        <div class="controls"><button class="primary" data-open="1">Investigar mudanças</button><button data-open="2">Simular falha da fonte</button></div>
+        <div class="scroll" role="region" aria-label="Despesas da última extração válida" tabindex="0">
+          <table aria-label="Despesas da última extração válida">
+            <thead><tr><th scope="col">ID</th><th scope="col">Despesa</th><th scope="col">Liquidado</th><th scope="col">Pago</th><th scope="col">A pagar</th></tr></thead>
+            <tbody id="ledger"></tbody>
+          </table>
+        </div>
+      </section>
+      <section id="panel1" role="tabpanel" aria-labelledby="tab1" tabindex="0" hidden>
+        <h2>O que mudou no valor pago?</h2>
+        <p id="period"></p>
+        <label for="threshold">Alerta a partir de <output id="percent" for="threshold">25%</output> de variação absoluta</label>
+        <input id="threshold" type="range" min="1" max="100" value="25">
+        <p id="changes" role="status"></p>
+        <div class="scroll" role="region" aria-label="Comparação dos pagamentos" tabindex="0">
+          <table aria-label="Comparação dos pagamentos">
+            <thead><tr><th scope="col">Despesa</th><th scope="col">Anterior</th><th scope="col">Atual</th><th scope="col">Diferença</th><th scope="col">Variação</th><th scope="col">Análise</th></tr></thead>
+            <tbody id="comparison"></tbody>
+          </table>
+        </div>
+        <p>O percentual usa o valor pago no dia anterior como base. Um registro novo não tem histórico para comparação. O alerta indica o que revisar e, por si só, não comprova irregularidade.</p>
+        <button data-open="3">Consultar datas na auditoria</button>
+      </section>
+      <section id="panel2" role="tabpanel" aria-labelledby="tab2" tabindex="0" hidden>
+        <h2>Se a fonte parar de responder</h2>
+        <p>Tente importar o mesmo lote duas vezes. Depois simule uma falha na coleta seguinte. A última base válida permanece disponível, com a data original, até a recuperação.</p>
+        <div class="controls">
+          <button id="repeat">Reprocessar lote atual</button>
+          <button class="primary" id="fail">Simular indisponibilidade</button>
+          <button id="recover" disabled>Restabelecer fonte</button>
+        </div>
+        <p id="feedback" role="status"></p>
+        <div class="scroll" role="region" aria-label="Execuções desta simulação" tabindex="0">
+          <table aria-label="Execuções desta simulação">
+            <thead><tr><th scope="col">Tentativa</th><th scope="col">Extração</th><th scope="col">Decisão</th><th scope="col">Registros ativos</th></tr></thead>
+            <tbody id="runs"></tbody>
+          </table>
+        </div>
+        <button id="reset">Reiniciar cenário</button>
+      </section>
+      <section id="panel3" role="tabpanel" aria-labelledby="tab3" tabindex="0" hidden>
+        <h2>Pagamento e descoberta</h2>
+        <p>O pagamento tem a data informada pela fonte. A descoberta marca a primeira extração em que a nova versão apareceu. Uma retificação pode surgir dias depois.</p>
+        <p id="example"></p>
+        <div class="scroll" role="region" aria-label="Histórico de versões por despesa" tabindex="0">
+          <table aria-label="Histórico de versões por despesa">
+            <thead><tr><th scope="col">Despesa</th><th scope="col">Pagamento</th><th scope="col">Descoberta</th><th scope="col">Pago antes</th><th scope="col">Pago depois</th><th scope="col">Evento</th></tr></thead>
+            <tbody id="audit"></tbody>
+          </table>
+        </div>
+        <p>Os registros da primeira extração são a base inicial. Reprocessamentos e falhas aparecem apenas no histórico de execuções.</p>
+      </section>
+      <section id="panel4" role="tabpanel" aria-labelledby="tab4" tabindex="0" hidden>
+        <h2>Como foi construído</h2>
+        <div class="pair">
+          <div><small>Em execução / Navegador</small>
+            <h3>JavaScript e Map</h3>
+            <p>Três extrações fictícias ficam no próprio JavaScript. O simulador começa com duas e reserva a terceira para a recuperação. Cada lote tem um ID. Um conjunto de IDs impede reaplicações e um <code>Map</code> indexa as despesas pelo identificador estável.</p>
+            <p>O cálculo usa centavos inteiros. Antes de substituir a base ativa, o simulador confere os totais e a quantidade de registros. A simulação fica na memória até reiniciar ou recarregar a página.</p>
+          </div>
+          <div><small>Proposta / Produção</small>
+            <h3>Coleta e histórico</h3>
+            <p>Um coletor em Python salvaria arquivos brutos datados, com origem e identificador de versão. O PostgreSQL manteria a chave única de cada lote, as versões das despesas e as datas de descoberta.</p>
+            <p>Uma transação publicaria a nova base após a conferência. O Next.js App Router exibiria a última versão válida com um aviso de defasagem em caso de falha.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
