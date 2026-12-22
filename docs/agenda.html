@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR" data-mode="local">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agenda de teleconsultas · Fernando Araujo</title>
+  <link rel="stylesheet" href="vuetify.min.css">
+  <link rel="stylesheet" href="agenda.css">
+  <script defer src="vue.global.prod.js"></script>
+  <script defer src="vuetify.min.js"></script>
+  <script defer src="agenda.js"></script>
+</head>
+<body>
+<div id="app" v-cloak>
+  <v-app>
+    <main>
+      <header><a href="index.html#projetos">← Portfólio</a><small>{{ api ? 'Laravel + PostgreSQL' : 'Modo local · Neste navegador' }}</small></header>
+      <h1>Agenda de teleconsultas<span>.</span></h1>
+      <p>Escolha um paciente fictício e reserve um horário. Cada paciente pode ter uma consulta por vez.</p>
+      <div class="layout">
+        <section>
+          <h2>Profissional</h2>
+          <div class="doctors">
+            <button v-for="(name,id) in doctors" :key="id" :aria-pressed="doctor === id" @click="doctor=id; slot=''">
+              <b>{{ name }}</b><br>{{ id==='Clara' ? 'Clínica geral' : 'Dermatologia' }}
+            </button>
+          </div>
+          <h2>Data</h2>
+          <div class="days">
+            <button v-for="item in days" :key="item" :aria-pressed="day===item" @click="day=item; slot=''">
+              {{ weekday(item) }}<br><b>{{ dateLabel(item) }}</b>
+            </button>
+          </div>
+          <h2>Horários <small>São Paulo</small></h2>
+          <div class="slots">
+            <button v-for="time in times" :key="time" :disabled="occupied(time)" :aria-pressed="time===slot" @click="slot=time">{{ time }}</button>
+          </div>
+        </section>
+        <aside>
+          <h2>Paciente</h2>
+          <div class="patients">
+            <button v-for="name in patients" :key="name" :aria-pressed="patient===name" @click="patient=name">{{ name }}</button>
+          </div>
+          <p>{{ slot ? doctors[doctor] + ' · ' + dateLabel(day) + ' às ' + slot : 'Selecione um horário livre.' }}</p>
+          <v-btn block color="#ff7047" :disabled="!slot || busy" @click="save(false)">{{ current ? 'Remarcar consulta' : 'Confirmar consulta' }}</v-btn>
+          <h2>Consultas agendadas</h2>
+          <p v-if="!rows.length">Nenhuma reserva.</p>
+          <div v-for="row in rows" :key="row.patient" class="booking">
+            <b>{{ row.patient }} · {{ dateLabel(row.day) }} às {{ row.slot }}</b>
+            <br>{{ doctors[row.doctor] }}
+            <button :disabled="busy" @click="cancel(row.patient)">Cancelar</button>
+          </div>
+          <v-alert v-if="notice" role="status" :type="error ? 'warning' : 'success'" :icon="false" variant="tonal">{{ notice }}</v-alert>
+        </aside>
+      </div>
+      <section class="race">
+        <div><h2>Dois pacientes, um horário</h2>
+          <p>Selecione uma vaga e teste a disputa entre Ana e Bruno. Só um consegue reservar. Se já houver uma consulta, apenas a do vencedor será remarcada.</p>
+        </div>
+        <v-btn variant="outlined" color="#aff9cd" :disabled="busy || !slot" @click="save(true)">Testar disputa</v-btn>
+      </section>
+    </main>
+  </v-app>
+</div>
+</body>
+</html>

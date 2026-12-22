@@ -1,0 +1,34 @@
+@font-face{font-family:Space;src:url(space-bold.ttf);font-weight:700}
+[v-cloak]{display:none}
+#app .v-application{background:#101015;color:#faf8f2;font:16px/1.5 "Segoe UI",sans-serif}
+main{width:min(1000px,92%);margin:28px auto 60px}
+header,.race{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid #373740;padding-bottom:16px}
+a,small{color:#aff9cd;text-decoration:none}
+h1,h2{font-family:Space,sans-serif;letter-spacing:-.045em}
+h1{font-size:clamp(32px,5vw,60px);margin:28px 0 8px;line-height:1.06}
+h1 span,.booking button{color:#ff835c}
+h2{font-size:21px;margin:22px 0 12px}
+h2:first-child{margin-top:0}
+h2 small{font:14px "Segoe UI",sans-serif;letter-spacing:0}
+p,.booking{color:#c2c2cf}
+.layout{display:grid;grid-template-columns:1.45fr 1fr;gap:24px;margin:26px 0}
+section,aside{border:1px solid #373740;border-radius:16px;padding:clamp(14px,3vw,26px);background:#19191f;min-width:0}
+.doctors,.days,.slots,.patients{display:grid;gap:8px;grid-template-columns:repeat(2,1fr)}
+.days{grid-template-columns:repeat(5,1fr)}
+.slots{grid-template-columns:repeat(3,1fr)}
+button[aria-pressed]{border:1px solid #50505f;border-radius:9px;padding:10px 2px;font-size:15px}
+button[aria-pressed=true]{background:#aff9cd;color:#101015;border-color:#aff9cd}
+button[aria-pressed]:hover:not(:disabled){border-color:#aff9cd}
+button[aria-pressed]:disabled{opacity:.45;text-decoration:line-through}
+aside p,.booking{margin:16px 0}
+.booking button{display:block;text-decoration:underline}
+.race div{flex:1 1 400px}
+#app .v-btn{text-transform:none;letter-spacing:0;font-weight:700;height:46px}
+#app aside .v-btn{color:#181411!important}
+#app aside .v-btn:disabled{opacity:.65}
+@media(max-width:760px){
+  .layout{grid-template-columns:1fr}
+  .days{gap:4px}
+  .days button{font-size:13px}
+}

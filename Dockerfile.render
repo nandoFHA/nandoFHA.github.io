@@ -1,0 +1,26 @@
+FROM node:22-trixie-slim
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    postgresql-17 redis-server nginx php-cli php-mbstring php-xml php-pgsql \
+    python3-venv ca-certificates unzip git && rm -rf /var/lib/apt/lists/*
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+ENV COMPOSER_ALLOW_SUPERUSER=1
+WORKDIR /srv
+RUN composer create-project laravel/laravel app "^13.0" --no-install --no-scripts --no-interaction \
+    && cd app && composer install --no-dev --prefer-dist --no-interaction --no-scripts \
+    && rm -f .env && chown -R node:node storage bootstrap/cache
+RUN python3 -m venv /srv/venv && /srv/venv/bin/pip install --no-cache-dir \
+    fastapi==0.115.12 uvicorn==0.34.2 'psycopg[binary]==3.2.9' defusedxml==0.7.1
+WORKDIR /srv/rx
+COPY prescricao/package*.json ./
+RUN npm ci --omit=dev
+COPY prescricao/ ./
+COPY tiss/main.py /srv/tiss/main.py
+COPY agenda/routes.php /srv/app/routes/web.php
+COPY agenda/router.php /srv/app/router.php
+COPY agenda/schema.sql /srv/schema.sql
+COPY docs/ /site/
+COPY deploy/ /srv/deploy/
+WORKDIR /srv/app
+RUN sed -i 's/\r$//' /srv/deploy/start.sh
+USER node
+CMD ["bash", "/srv/deploy/start.sh"]

@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: nandofha-demos
+    runtime: docker
+    plan: free
+    branch: codex/backend
+    dockerfilePath: ./Dockerfile.render
+    healthCheckPath: /index.html
+    autoDeployTrigger: off

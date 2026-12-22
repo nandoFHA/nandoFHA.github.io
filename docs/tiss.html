@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR" data-mode="local">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conferência de lotes TISS · Fernando Araujo</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="tiss.css">
+  <script defer src="vue.global.prod.js"></script>
+  <script defer src="tiss.js"></script>
+</head>
+<body>
+<div id="app" v-cloak>
+  <header><a href="index.html#projetos">← Portfólio</a><small>{{ api ? 'FastAPI / SOAP / PostgreSQL' : 'Simulação no navegador' }}</small></header>
+  <main>
+    <small>FATURAMENTO &nbsp; / &nbsp; DEMONSTRAÇÃO</small>
+    <h1>Conferência de lotes TISS<span>.</span></h1>
+    <p>Valide as quatro guias fictícias, confira o retorno da operadora e corrija as pendências. Este exemplo usa um XML simplificado e regras próprias para demonstrar o fluxo de faturamento.</p>
+    <section>
+      <div class="bar">
+        <h3>Lote {{ batch.id.slice(0,8) }}</h3>
+        <button @click="start" :disabled="busy">Novo lote ↻</button>
+      </div>
+      <div class="meter" aria-hidden="true">
+        <div v-for="row in batch.guides" :class="row.status"></div>
+      </div>
+      <p role="status">{{ summary }}</p>
+      <div class="grid labels"><span>Guia</span><span>Valor em R$</span><span>Procedimento</span><span>Resultado</span></div>
+      <div class="grid row" v-for="row in draft" :key="row.numero">
+        <strong>#{{ row.numero }}</strong>
+        <label><span>Valor em R$</span>
+          <input :aria-label="'Valor da guia '+row.numero" inputmode="numeric" maxlength="5"
+            :disabled="busy || row.status==='accepted'" v-model="row.valor">
+        </label>
+        <label><span>Procedimento</span>
+          <select :aria-label="'Código da guia '+row.numero" :disabled="busy || row.status==='accepted'" v-model="row.codigo">
+            <option>DEMO01</option><option>DEMO99</option>
+          </select>
+        </label>
+        <div :class="row.status">{{ changed(row) ? 'Editada · aguardando envio' : messages[row.status] }}</div>
+      </div>
+      <div class="bar controls" v-if="draft.length && accepted < draft.length">
+        <button class="primary" @click="submit" :disabled="busy || !selected.length || batch.history.length>=30">
+          {{ batch.history.length ? 'Reprocessar alterações (' + selected.length + ')' : 'Validar e enviar lote →' }}
+        </button>
+        <button v-if="batch.history.length" :disabled="busy" @click="fix">Corrigir pendências</button>
+      </div>
+      <p v-if="batch.history.length>=30">Limite de 30 tentativas atingido. Abra um novo lote.</p>
+      <p role="alert" v-if="error">{{ error }}</p>
+      <details v-if="selected.length"><summary>Prévia do XML para validação</summary><pre>{{ xml }}</pre></details>
+    </section>
+    <h3>Histórico de tentativas</h3>
+    <p v-if="!batch.history.length">O primeiro envio mostrará aqui a requisição e a resposta SOAP.</p>
+    <article v-for="(attempt,index) in batch.history" :key="batch.history.length-index">
+      <strong>Tentativa {{ batch.history.length-index }}</strong>
+      <div v-for="(status,id) in attempt.results">#{{ id }} · {{ messages[status] }}</div>
+      <details v-if="attempt.sent">
+        <summary>Inspecionar SOAP</summary>
+        <small>Requisição</small><pre>{{ attempt.sent }}</pre>
+        <small>Resposta</small><pre>{{ attempt.received }}</pre>
+      </details>
+      <p v-else>Nenhuma guia passou pela validação local. O envio foi dispensado.</p>
+    </article>
+  </main>
+</div>
+</body>
+</html>
