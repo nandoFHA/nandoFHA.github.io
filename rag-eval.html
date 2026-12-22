@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI Agent Reliability Evaluator | Fernando Araujo</title>
+  <meta name="description" content="Avalie respostas simuladas de um agente RAG. Confira citações, identifique alucinações e teste oito cenários com documentos fictícios.">
+  <link rel="canonical" href="https://nandofha.github.io/rag-eval.html">
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="space-bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="rag-eval.css">
+  <script defer src="rag-eval.js"></script>
+</head>
+<body>
+  <header><a href="index.html#projetos">← Portfólio</a><small>IA / RAG</small></header>
+  <main>
+    <small>Engenharia de Software com IA Aplicada · UNIPDS</small>
+    <h1>AI Agent Reliability Evaluator<span>.</span></h1>
+    <p>Uma resposta pode cobrir toda a pergunta e ainda inventar uma regra. Confira cada afirmação antes de decidir se o agente pode responder.</p>
+    <p class="sample"><strong>Simulação determinística no navegador.</strong> Documentos fictícios da Clínica Horizonte e respostas predefinidas. Sem chamadas a LLMs externos ou backend.</p>
+    <div role="tablist" aria-label="Avaliação de confiabilidade">
+      <button id="tab0" role="tab" aria-controls="panel0" aria-selected="true" tabindex="0">Pergunta e base</button>
+      <button id="tab1" role="tab" aria-controls="panel1" aria-selected="false" tabindex="-1">Resposta e fontes</button>
+      <button id="tab2" role="tab" aria-controls="panel2" aria-selected="false" tabindex="-1">Métricas</button>
+      <button id="tab3" role="tab" aria-controls="panel3" aria-selected="false" tabindex="-1">Falhas e testes</button>
+      <button id="tab4" role="tab" aria-controls="panel4" aria-selected="false" tabindex="-1">Como foi construído</button>
+    </div>
+    <div class="board">
+      <div id="verdict" role="status" aria-atomic="true">
+        <div><small id="context"></small><strong id="decision"></strong></div>
+        <div><strong id="prompt"></strong><p id="reason"></p></div>
+      </div>
+      <section id="panel0" role="tabpanel" aria-labelledby="tab0" tabindex="0">
+        <h2>Consulte a Clínica Horizonte</h2>
+        <p>Escolha uma pergunta e quantos trechos o agente pode consultar. Experimente reduzir o limite para um trecho e compare a cobertura.</p>
+        <div class="controls">
+          <label>Pergunta<select id="question"></select></label>
+          <label>Trechos (Top-K)<select id="limit"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
+          <button class="primary" id="query">Avaliar resposta</button>
+        </div>
+        <p id="preview"></p>
+        <details open><summary>Base documental fictícia · 6 trechos</summary>
+          <div id="library" class="grid"></div>
+        </details>
+      </section>
+      <section id="panel1" role="tabpanel" aria-labelledby="tab1" tabindex="0" hidden>
+        <h2>O que as fontes sustentam?</h2>
+        <p>Selecione uma afirmação para conferir a citação e os trechos relacionados. A análise usa fatos anotados manualmente.</p>
+        <div class="grid">
+          <div><h3>Resposta simulada</h3><div id="claims"></div></div>
+          <div><h3>Trechos recuperados</h3><div id="sources"></div></div>
+        </div>
+        <p id="explanation" role="status"></p>
+        <div class="controls"><button class="primary" data-open="2">Ver métricas</button><button data-open="3">Simular falhas</button></div>
+      </section>
+      <section id="panel2" role="tabpanel" aria-labelledby="tab2" tabindex="0" hidden>
+        <h2>Por que essa decisão?</h2>
+        <div class="grid" id="metrics"></div>
+        <p id="expected"></p>
+        <details open><summary>Política de decisão</summary>
+          <p><strong>Bloquear</strong> se a resposta inventar um fato, contrariar a base ou escolher um lado de um conflito sem fundamento.</p>
+          <p><strong>Revisar</strong> se faltar evidência, se uma citação estiver errada, se a cobertura for parcial ou se o agente sinalizar um conflito.</p>
+          <p><strong>Confiável</strong> quando todos os pontos esperados tiverem suporte e citações corretas, ou quando o agente se abstiver diante de uma lacuna real da base.</p>
+          <p>Uma regra crítica prevalece sobre qualquer percentual. “Não aplicável” indica que não há itens para calcular a métrica. Estes critérios valem apenas para o conjunto fictício.</p>
+        </details>
+        <button data-open="1">Conferir evidências</button>
+      </section>
+      <section id="panel3" role="tabpanel" aria-labelledby="tab3" tabindex="0" hidden>
+        <h2>Teste o avaliador</h2>
+        <p>Os oito casos usam perguntas, trechos e respostas fixos, independentes do Top-K da consulta inicial. Abra um caso para inspecionar as evidências ou execute todos e compare com o gabarito.</p>
+        <button class="primary" id="run">Executar bateria de testes</button>
+        <p id="report" role="status"></p>
+        <div id="cases"></div>
+      </section>
+      <section id="panel4" role="tabpanel" aria-labelledby="tab4" tabindex="0" hidden>
+        <h2>Como foi construído</h2>
+        <div class="grid">
+          <article><small>Em execução · navegador</small><h3>Regras determinísticas</h3>
+            <p>Esta prova de conceito nasceu de uma pergunta da minha pós-graduação em Engenharia de Software com IA Aplicada na UNIPDS. Como verificar se um agente respondeu com base nas fontes disponíveis?</p>
+            <p>Em JavaScript, cada pergunta tem uma ordem de recuperação fixa e um gabarito de fatos. O Top-K limita os trechos. A resposta combina frases predefinidas e cada afirmação é comparada com os fatos anotados nos documentos.</p>
+            <p>O DOC-06 só entra na base nos cenários de conflito. A bateria verifica se a decisão calculada coincide com a esperada. Tudo fica em memória, sem interpretar texto livre ou consultar um LLM.</p>
+          </article>
+          <article><small>Proposta · produção</small><h3>RAG e avaliação contínua</h3>
+            <p>Um pipeline dividiria documentos versionados em trechos e geraria embeddings. A busca vetorial em pgvector recuperaria evidências para o LLM gerar uma resposta com citações. Servidores MCP poderiam fornecer ferramentas e contexto autorizado.</p>
+            <p>Um avaliador automatizado combinaria verificações de citações e um LLM como juiz. O juiz também pode errar. Exemplos rotulados por pessoas permitiriam calibrar os critérios e acompanhar regressões a cada versão.</p>
+            <p>Traces do OpenTelemetry relacionariam a consulta, IDs das fontes, versões dos modelos, ferramentas e decisão, com proteção dos dados sensíveis.</p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
