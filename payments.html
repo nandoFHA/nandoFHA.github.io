@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Payment Reconciliation Engine | Fernando Araujo</title>
+  <meta name="description" content="Simule uma conciliação financeira em JavaScript. Cruze pedidos e extratos CSV, ajuste a tolerância em centavos e exporte divergências.">
+  <link rel="canonical" href="https://nandofha.github.io/payments.html">
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="space-bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="payments.css">
+  <script defer src="payments.js"></script>
+</head>
+<body>
+  <header><a href="index.html#projetos">← Portfólio</a><small>Simulação local</small></header>
+  <main>
+    <small>Operações financeiras / Conciliação de pagamentos</small>
+    <h1>Payment Reconciliation Engine<span>.</span></h1>
+    <p>O extrato fecha com os pedidos da loja? Comece com o lote fictício, teste uma tolerância de 2 centavos e veja quais diferenças ainda precisam de revisão.</p>
+    <details>
+      <summary>Como foi construído</summary>
+      <p>O leitor separa reais e centavos antes de somar. Assim, R$ 12,30 vira o inteiro 1230. Um <code>Map</code> indexa os pedidos pelo ID e acumula os créditos do extrato. Com uma passagem por base e outra pelos IDs, o custo médio é <strong>O(n)</strong> para n linhas no total.</p>
+      <p>Em produção, um processo em lote gravaria as versões dos arquivos, as regras aplicadas e as decisões em uma trilha de auditoria financeira persistente. Aqui o navegador processa tudo localmente.</p>
+    </details>
+    <div role="tablist" aria-label="Conciliação financeira">
+      <button id="tab0" role="tab" aria-controls="panel0" aria-selected="true" tabindex="0">Visão geral</button>
+      <button id="tab1" role="tab" aria-controls="panel1" aria-selected="false" tabindex="-1">Importação</button>
+      <button id="tab2" role="tab" aria-controls="panel2" aria-selected="false" tabindex="-1">Conciliação</button>
+      <button id="tab3" role="tab" aria-controls="panel3" aria-selected="false" tabindex="-1">Divergências <span id="count"></span></button>
+      <button id="tab4" role="tab" aria-controls="panel4" aria-selected="false" tabindex="-1">Auditoria</button>
+    </div>
+    <div class="board">
+      <div class="bar">
+        <small id="batch"></small>
+        <form id="settings">
+          <label for="tol">Tolerância em centavos</label>
+          <input id="tol" inputmode="numeric" value="0" required pattern="[0-9]{1,6}" maxlength="6" title="De 0 a 999999 centavos">
+          <button>Aplicar</button>
+        </form>
+      </div>
+      <p id="notice" role="status"></p>
+      <section id="panel0" role="tabpanel" aria-labelledby="tab0" tabindex="0">
+      <div class="summary">
+        <div><small>Taxa de conciliação</small><strong id="rate"></strong><span id="matched"></span></div>
+        <div class="breakdown"><div id="bar" aria-hidden="true"></div><div id="legend"></div></div>
+      </div>
+      <div class="metrics">
+        <div>Previsto<strong id="expected"></strong></div>
+        <div>Recebido<strong id="received"></strong></div>
+        <div>Saldo líquido<strong id="delta"></strong></div>
+      </div>
+      <p>A taxa considera todos os IDs das duas bases. O saldo é o recebido menos o previsto, inclusive créditos repetidos. Diferenças de sinais opostos podem se compensar.</p>
+      <div class="actions"><button class="primary" id="review">Ver divergências</button><button id="edit">Editar bases</button></div>
+      </section>
+      <section id="panel1" role="tabpanel" aria-labelledby="tab1" tabindex="0" hidden>
+      <h2>Duas bases independentes</h2>
+      <p id="format">Cole ou abra um CSV simples em UTF-8 com cabeçalho <code>pedido;valor</code>. Use reais sem separador de milhar, com até duas casas decimais. IDs aceitam letras, números, hífen e sublinhado. Use apenas dados fictícios.</p>
+      <div class="inputs">
+        <div><label for="data0">Pedidos previstos</label>
+          <textarea id="data0" rows="9" maxlength="100000" spellcheck="false" aria-describedby="format"></textarea>
+          <input type="file" id="file0" accept=".csv,text/csv" aria-label="Carregar CSV de pedidos previstos"></div>
+        <div><label for="data1">Extrato de pagamentos</label>
+          <textarea id="data1" rows="9" maxlength="100000" spellcheck="false" aria-describedby="format"></textarea>
+          <input type="file" id="file1" accept=".csv,text/csv" aria-label="Carregar CSV de extrato de pagamentos"></div>
+      </div>
+      <p>Limite por base de 100 KB e 1.000 linhas de dados. Um pedido só pode aparecer uma vez na previsão. No extrato, vários créditos para o mesmo ID exigem revisão.</p>
+      <div class="actions"><button class="primary" id="run">Conciliar bases</button><button id="restore">Restaurar exemplo</button></div>
+      <p id="error" role="alert"></p>
+      </section>
+      <section id="panel2" role="tabpanel" aria-labelledby="tab2" tabindex="0" hidden>
+      <h2>Conferência por pedido</h2>
+      <p>O cruzamento inclui IDs presentes em apenas uma base. O traço indica que o registro não foi encontrado. A tolerância vale apenas para pagamentos únicos.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Conciliação completa">
+        <table aria-label="Conciliação completa"><thead><tr><th scope="col">Pedido</th><th scope="col">Previsto</th><th scope="col">Recebido</th><th scope="col">Diferença</th><th scope="col">Créditos</th><th scope="col">Resultado</th></tr></thead><tbody id="all"></tbody></table>
+      </div>
+      </section>
+      <section id="panel3" role="tabpanel" aria-labelledby="tab3" tabindex="0" hidden>
+      <h2>Itens para revisão</h2>
+      <p>Créditos repetidos são somados e sinalizados como possível duplicidade, mesmo quando a soma coincide com o pedido. O CSV inclui apenas as pendências do lote atual.</p>
+      <button id="export" class="primary">Exportar divergências em CSV</button>
+      <p id="empty" hidden>Todos os itens estão conciliados.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Divergências do lote">
+        <table aria-label="Divergências do lote"><thead><tr><th scope="col">Pedido</th><th scope="col">Previsto</th><th scope="col">Recebido</th><th scope="col">Diferença</th><th scope="col">Créditos</th><th scope="col">Resultado</th></tr></thead><tbody id="issues"></tbody></table>
+      </div>
+      </section>
+      <section id="panel4" role="tabpanel" aria-labelledby="tab4" tabindex="0" hidden>
+      <h2>Histórico da sessão</h2>
+      <p>Últimas 100 ações, com horário local e parâmetros do lote. Os dados ficam na memória e são apagados ao recarregar a página.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Auditoria da sessão">
+        <table aria-label="Auditoria da sessão"><thead><tr><th scope="col">Hora</th><th scope="col">Lote</th><th scope="col">Ação</th><th scope="col">Tolerância</th><th scope="col">IDs</th><th scope="col">Pendências</th><th scope="col">Saldo</th></tr></thead><tbody id="log"></tbody></table>
+      </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

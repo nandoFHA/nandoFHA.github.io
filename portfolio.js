@@ -26,7 +26,7 @@ gallery.addEventListener("click", event => {
   dialog.querySelector("#kind").textContent = card.querySelector("small").textContent;
   dialog.querySelector("h3").textContent = card.querySelector("h3").textContent;
   dialog.querySelector("p").textContent = descriptions[demo];
-  const demos = {imports: importDemo, events: orderDemo, payments: paymentDemo};
+  const demos = {imports: importDemo};
   demos[demo]();
   dialog.showModal();
   dialog.scrollTop = 0;
@@ -73,60 +73,5 @@ docker compose exec -T api python examples/demo.py</pre>
     }
     output.textContent = `${retry ? "2 tentativas" : "1 tentativa"}, 3 aceitos, 1 inválido, 1 linha duplicada e ${duplicate ? "1 evento duplicado ignorado" : "0 eventos duplicados"}.`;
     run.disabled = select.disabled = false;
-  };
-}
-
-function orderDemo() {
-  experiment.innerHTML = `
-    <label>Evento JSON
-      <select>
-        <option>{"id":1,"status":"pago"}</option>
-        <option>{"id":2,"status":"enviado"}</option>
-        <option>{"id":3,"status":"entregue"}</option>
-      </select>
-    </label>
-    <button class="primary">Enviar evento</button> <button class="reset">Reiniciar</button>
-    <output>Pedido criado</output><ol></ol>`;
-  const seen = new Set();
-  const stages = ["criado", "pago", "enviado", "entregue"];
-  let stage = 0;
-  experiment.querySelector(".reset").onclick = orderDemo;
-  experiment.querySelector(".primary").onclick = () => {
-    const event = JSON.parse(experiment.querySelector("select").value);
-    const next = stages.indexOf(event.status);
-    let outcome = "Atualização aceita";
-    if (seen.has(event.id)) outcome = "Evento duplicado ignorado";
-    else if (next < stage) outcome = "Evento atrasado ignorado";
-    else stage = next;
-    seen.add(event.id);
-    const log = document.createElement("li");
-    log.textContent = event.status + " · " + outcome;
-    experiment.querySelector("ol").prepend(log);
-    experiment.querySelector("output").textContent = "Pedido " + stages[stage];
-  };
-}
-
-function paymentDemo() {
-  experiment.innerHTML = `
-    <label>Pedido, previsto, recebido
-      <textarea rows="4" spellcheck="false">A01,5900,5900
-A02,12000,10000
-A03,3500,3600</textarea>
-    </label>
-    <button class="primary">Conferir valores</button><output></output>`;
-  experiment.querySelector("button").onclick = () => {
-    const lines = experiment.querySelector("textarea").value.trim().split(/\r?\n/);
-    const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
-    const results = lines.map((line, index) => {
-      const values = line.split(",").map(value => value.trim());
-      const [id, expected, paid] = values;
-      if (!id || values.length !== 3 || !values.slice(1).every(value => /^\d{1,12}$/.test(value))) {
-        return "Revise a linha " + (index + 1);
-      }
-      const delta = Number(paid) - Number(expected);
-      if (!delta) return id + " · Conferido";
-      return id + (delta > 0 ? " · Sobra de " : " · Falta de ") + currency.format(Math.abs(delta)/100);
-    });
-    experiment.querySelector("output").innerText = results.join("\n");
   };
 }

@@ -25,8 +25,8 @@
   <link rel="preload" as="font" href="space-bold.ttf" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css?v=2">
   <script defer src="art.js?v=2"></script>
-  <script defer src="projects.js?v=2"></script>
-  <script defer src="portfolio.js?v=2"></script>
+  <script defer src="projects.js?v=4"></script>
+  <script defer src="portfolio.js?v=4"></script>
 </head>
 <body id="inicio" class="portfolio">
   <header class="topbar">
@@ -181,38 +181,41 @@
           </div>
         </article>
         <article class="project">
-          <svg class="cover" viewBox="0 0 390 170" role="img" aria-label="JSON → ID único → Pedido">
+          <svg class="cover" viewBox="0 0 390 170" role="img" aria-label="JSON → Worker → Pedido. Falhas persistentes seguem para a DLQ.">
               <path d="M60 85H330" class="wire"/>
               <g transform="translate(60 85)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">JSON</text></g>
-              <g transform="translate(195 85)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">ID único</text></g>
+              <g transform="translate(195 85)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">Worker</text></g>
+              <path d="M195 106v23h52m-7 -6 7 6 -7 6" class="wire"/>
+              <g transform="translate(289 129)"><rect x="-36" y="-15" width="72" height="30" rx="6"/><text y="5">DLQ</text></g>
               <g transform="translate(330 85)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">Pedido</text></g>
               <path class="arrows" d="M124 79l8 6 -8 6M259 79l8 6 -8 6"/>
             </svg>
           <div class="copy">
             <small>Comércio eletrônico</small>
-            <h3>Eventos de um pedido</h3>
-            <p>Envie eventos fora de ordem sem fazer o pedido voltar de etapa.</p>
-            <div class="tags"><span>JavaScript</span><span>JSON</span></div>
+            <h3>Event-Driven Order Processor</h3>
+            <p>Envie eventos duplicados, simule falhas e recupere um pedido da fila de erros.</p>
+            <div class="tags"><span>JavaScript</span><span>JSON</span><span>Idempotência</span><span>DLQ</span></div>
             <div class="links">
-              <button data-demo="events" aria-haspopup="dialog" class="primary" aria-label="Simular no navegador — Eventos de um pedido">Simular no navegador</button>
+              <a href="events.html" class="primary" aria-label="Simular no navegador — Event-Driven Order Processor">Simular no navegador</a>
             </div>
           </div>
         </article>
         <article class="project">
-          <svg class="cover" viewBox="0 0 390 170" role="img" aria-label="CSV → Conferir → Saldo">
-              <path d="M60 85H330" class="wire"/>
-              <g transform="translate(60 85)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">CSV</text></g>
-              <g transform="translate(195 85)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">Conferir</text></g>
+          <svg class="cover" viewBox="0 0 390 170" role="img" aria-label="Pedidos e extrato → Cruzar → Saldo">
+              <path d="M60 50H125V120H60M125 85H330" class="wire"/>
+              <g transform="translate(60 50)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">Pedidos</text></g>
+              <g transform="translate(60 120)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">Extrato</text></g>
+              <g transform="translate(195 85)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">Cruzar</text></g>
               <g transform="translate(330 85)"><rect x="-52" y="-21" width="104" height="42" rx="6"/><text y="5">Saldo</text></g>
               <path class="arrows" d="M124 79l8 6 -8 6M259 79l8 6 -8 6"/>
             </svg>
           <div class="copy">
             <small>Operações financeiras</small>
-            <h3>Conciliação de pagamentos</h3>
-            <p>Compare o previsto com o recebido e encontre diferenças por pedido.</p>
+            <h3>Payment Reconciliation Engine</h3>
+            <p>Cruze pedidos e pagamentos, ajuste a tolerância e exporte as divergências.</p>
             <div class="tags"><span>JavaScript</span><span>CSV</span></div>
             <div class="links">
-              <button data-demo="payments" aria-haspopup="dialog" class="primary" aria-label="Simular no navegador — Conciliação de pagamentos">Simular no navegador</button>
+              <a href="payments.html" class="primary" aria-label="Simular no navegador — Payment Reconciliation Engine">Simular no navegador</a>
             </div>
           </div>
         </article>

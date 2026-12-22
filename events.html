@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Event-Driven Order Processor | Fernando Araujo</title>
+  <meta name="description" content="Teste o processamento de pedidos com eventos duplicados, mensagens fora de ordem, novas tentativas e recuperação da DLQ no navegador.">
+  <link rel="canonical" href="https://nandofha.github.io/events.html">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="events.css">
+  <script defer src="events.js"></script>
+</head>
+<body>
+  <header><a href="index.html#projetos">← Portfólio</a><small>Simulação local</small></header>
+  <main>
+    <small>Comércio eletrônico / Eventos de um pedido</small>
+    <h1>Event-Driven Order Processor<span>.</span></h1>
+    <p>O que acontece se uma loja recebe duas confirmações de pagamento ou se o envio chega primeiro? Cada cenário começa com um pedido fictício independente. O histórico fica na memória até você recarregar a página.</p>
+    <details>
+      <summary>Como foi construído</summary>
+      <p>A matriz de transições permite apenas <strong>criado → pago → enviado → entregue</strong>. A entrega encerra o fluxo. O consumidor registra o ID do evento por pedido apenas quando aplica a mudança. Uma repetição não gera outra atualização, e uma falha permite nova tentativa.</p>
+      <p>Em produção, o serviço gravaria o pedido e o evento de saída na mesma transação (outbox). Um publicador encaminharia o evento ao Kafka. Um worker idempotente salvaria a mudança e a chave de deduplicação atomicamente antes de confirmar o consumo. Aqui, JavaScript e JSON simulam esse fluxo sem servidor.</p>
+    </details>
+    <div role="tablist" aria-label="Cenários de pedidos">
+      <button id="tab0" role="tab" aria-controls="panel0" aria-selected="true" tabindex="0">Fluxo do pedido</button>
+      <button id="tab1" role="tab" aria-controls="panel1" aria-selected="false" tabindex="-1">Idempotência</button>
+      <button id="tab2" role="tab" aria-controls="panel2" aria-selected="false" tabindex="-1">Eventos fora de ordem</button>
+      <button id="tab3" role="tab" aria-controls="panel3" aria-selected="false" tabindex="-1">Retry e DLQ</button>
+      <button id="tab4" role="tab" aria-controls="panel4" aria-selected="false" tabindex="-1">Observabilidade <span id="count">0</span></button>
+    </div>
+    <div class="board">
+      <div id="tracker">
+        <div class="bar"><small id="order"></small><button id="reset">Novo pedido ↻</button></div>
+        <ol aria-label="Etapas do pedido"><li>Criado</li><li>Pago</li><li>Enviado</li><li>Entregue</li></ol>
+      </div>
+      <section id="panel0" role="tabpanel" aria-labelledby="tab0" tabindex="0">
+      <h2>Do pagamento à entrega</h2>
+      <p>Envie a próxima etapa ou tente pular o pagamento. O consumidor só aceita a próxima transição válida.</p>
+      <div class="controls"><button class="primary" id="advance">Confirmar pagamento</button><button id="skip">Tentar entregar agora</button></div>
+      </section>
+      <section id="panel1" role="tabpanel" aria-labelledby="tab1" tabindex="0" hidden>
+      <h2>Uma compra, duas mensagens</h2>
+      <p>O parceiro repete a confirmação de pagamento com o mesmo ID. Compare as duas decisões e confira quantas vezes o pedido mudou.</p>
+      <div class="controls"><button class="primary" id="duplicate">Enviar pagamento duas vezes</button></div>
+      </section>
+      <section id="panel2" role="tabpanel" aria-labelledby="tab2" tabindex="0" hidden>
+      <h2>O envio chegou antes do pagamento</h2>
+      <p>Inverta a ordem das mensagens. Depois do pagamento, tente processar o mesmo envio novamente. Por fim, teste um pagamento atrasado com outro ID.</p>
+      <div class="controls"><button class="primary" id="early">Receber envio antecipado</button><button id="late">Receber pagamento atrasado</button></div>
+      </section>
+      <section id="panel3" role="tabpanel" aria-labelledby="tab3" tabindex="0" hidden>
+      <h2>Quando o serviço falha</h2>
+      <p>Escolha uma falha e avance uma tentativa por vez. Após três falhas, o evento vai para a fila de mensagens não processadas (DLQ). Corrija a causa e reenvie o mesmo ID.</p>
+      <div class="controls">
+        <label>Falha simulada<select id="failure"><option value="1">Temporária · 1 falha</option><option value="3">Persistente · 3 falhas</option></select></label>
+        <button class="primary" id="retry">Processar pagamento</button>
+        <button id="replay" disabled>Corrigir e reprocessar</button>
+      </div>
+      <p id="queue"></p>
+      </section>
+      <section id="panel4" role="tabpanel" aria-labelledby="tab4" tabindex="0" hidden>
+      <h2>Histórico de processamento</h2>
+      <p>As últimas 100 tentativas de todos os cenários aparecem aqui, da mais recente para a mais antiga. O ID de correlação agrupa os eventos de um pedido.</p>
+      <p id="empty">Execute uma ação nas outras abas para começar.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Histórico com rolagem horizontal">
+        <table><thead><tr><th scope="col">Hora local</th><th scope="col">Correlação</th><th scope="col">Evento</th><th scope="col">Destino</th><th scope="col">Tentativa</th><th scope="col">Decisão</th><th scope="col">Antes → depois</th></tr></thead>
+          <tbody id="history"></tbody>
+        </table>
+      </div>
+      </section>
+      <div id="receipt">
+        <div role="status" aria-atomic="true"><strong id="result"></strong><div id="metrics"></div></div>
+        <pre id="payload" aria-label="Último evento JSON" hidden></pre>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
